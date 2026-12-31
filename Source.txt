@@ -1,10 +1,8 @@
--- Stop a second execution in the same session
 local Environment = getgenv and getgenv() or shared
 if Environment.WaterUILoaded then
     error("[Water UI]: The library is already loaded. Rejoin the game to execute it again.", 0)
 end
 
--- Turns a web link (GitHub etc.) into an asset Roblox can display. Asset ids pass through unchanged.
 local imageCache = {}
 local function IsImageLink(value)
     if type(value) ~= "string" or not string.match(value, "^https?://") then
@@ -29,7 +27,6 @@ local function ResolveImage(value)
         warn("Image links are not supported by this executor")
         return ""
     end
-    -- a GitHub page link (/blob/) is turned into the raw file link
     local url = value
     local user, repo, path = string.match(url, "^https?://github%.com/([^/]+)/([^/]+)/blob/([^?#]+)")
     if user then
@@ -57,7 +54,6 @@ local function ResolveImage(value)
             writefile(name .. extension, data)
             return toAsset(name .. extension)
         end
-        -- download failed: fall back to a copy saved earlier
         for _, saved in ipairs({ ".png", ".jpg" }) do
             if isfile(name .. saved) then
                 return toAsset(name .. saved)
