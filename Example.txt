@@ -1,0 +1,262 @@
+local WaterLibrary = loadstring(
+    game:HttpGetAsync("https://raw.githubusercontent.com/AmoxicillinMediaTek/WaterUI/refs/heads/main/Source.txt")
+)()
+-- Logo, Icon and ImageId also accept a PNG or JPG link, for example:
+-- Logo = "https://raw.githubusercontent.com/USER/REPO/main/logo.png"
+local Notification = WaterLibrary.Notification()
+Notification.new({
+    Title = "Notification",
+    Description = "test xD",
+    Duration = 5,
+    Icon = "bell-ring",
+})
+local Windows = WaterLibrary.new({
+    Title = "WATER",
+    Description = "Water UI Library",
+    Keybind = Enum.KeyCode.LeftControl,
+    Logo = "https://raw.githubusercontent.com/AmoxicillinMediaTek/WaterUI/refs/heads/main/file_000000009f589211a28b144b36a3b329.png",
+    Theme = "Blue", -- Default, Blue, Aqua, Purple, Yellow
+    ConfigFolder = "ExampleConfigs",
+})
+Windows.SetKeybind(Enum.KeyCode.RightControl)
+local MainGroup = Windows:NewTabSection({
+    Title = "Main",
+    Default = true, -- opened by default
+})
+local SettingsGroup = Windows:NewTabSection({
+    Title = "Settings",
+    Default = false, -- starts closed
+})
+local TabFrame = MainGroup:NewTab({
+    Title = "Example",
+    Description = "example tab",
+    Icon = "house",
+})
+local ConfigTab = SettingsGroup:NewTab({
+    Title = "Configs",
+    Description = "Config Management",
+    Icon = "save",
+})
+-- SettingsGroup.Open() / .Close() / .Toggle() / .IsOpen()
+local Section = TabFrame:NewSection({
+    Title = "Section",
+    Icon = "list",
+    Position = "Left",
+})
+local InfoSection = TabFrame:NewSection({
+    Title = "Information",
+    Icon = "info",
+    Position = "Right",
+})
+local CollapsibleSection = TabFrame:NewCollapsibleSection({
+    Title = "Collapsible",
+    Icon = "folder",
+    Position = "Left",
+    DefaultOpen = true,
+})
+local ConfigSection = ConfigTab:NewSection({
+    Title = "Config Tools",
+    Icon = "file-cog",
+    Position = "Left",
+})
+Section:NewToggle({
+    Title = "Toggle",
+    Name = "Toggle1",
+    Default = false,
+    Callback = function(tr)
+        print(tr)
+    end,
+})
+Section:NewToggle({
+    Title = "Auto Farm",
+    Name = "AutoFarm",
+    Default = false,
+    Callback = function(tr)
+        print(tr)
+    end,
+})
+Section:NewButton({
+    Title = "Kill All",
+    Callback = function()
+        Notification.new({
+            Title = "Killed",
+            Description = "10",
+            Duration = 5,
+            Icon = "sword",
+        })
+        print("killed")
+    end,
+})
+Section:NewButton({
+    Title = "Teleport",
+    Callback = function()
+        print("tp")
+    end,
+})
+Section:NewSlider({
+    Title = "Speed",
+    Name = "SpeedMultiplier",
+    Min = 0.5,
+    Max = 5,
+    Default = 1.25,
+    Decimals = 2, -- digits after the point (default 0)
+    Suffix = "x", -- shown at the right end (default "")
+    Callback = function(value)
+        print("Speed:", value)
+    end,
+})
+Section:NewSlider({
+    Title = "Slider",
+    Name = "Slider1",
+    Min = 10,
+    Max = 50,
+    Default = 25,
+    Callback = function(a)
+        print(a)
+    end,
+})
+Section:NewSlider({
+    Title = "WalkSpeed",
+    Name = "WalkSpeed",
+    Min = 15,
+    Max = 50,
+    Default = 16,
+    Callback = function(a)
+        print(a)
+    end,
+})
+local colorPicker = Section:NewColorPicker({
+    Title = "Colorpicker",
+    Name = "ESPColor",
+    Default = Color3.fromRGB(0, 255, 0), -- or "#00ff00"
+    Callback = function(color) -- runs on load, Apply and Set
+        print("Color:", color)
+    end,
+    Changed = function(color) -- optional live preview; gets the old color back on Cancel
+        print("Preview:", color)
+    end,
+})
+-- colorPicker.Set("#ff0000")        set by hex or Color3
+-- print(colorPicker.Get())          "#ff0000"
+-- print(colorPicker.GetColor())     Color3
+-- colorPicker.Visible(false)        hide the row
+Section:NewKeybind({
+    Title = "Keybind",
+    Name = "Keybind1",
+    Default = Enum.KeyCode.RightAlt,
+    Callback = function(a)
+        print(a)
+    end,
+})
+Section:NewKeybind({
+    Title = "Auto Combo",
+    Name = "AutoCombo",
+    Default = Enum.KeyCode.T,
+    Callback = function(a)
+        print(a)
+    end,
+})
+local configNames = Windows.ListConfigs()
+local configDropdown = ConfigSection:NewDropdown({
+    Title = "Configs",
+    Data = configNames,
+    Default = configNames[1] or "None",
+    Callback = function(a)
+        print("Selected config: " .. a)
+    end,
+})
+local configNameTextbox = ConfigSection:NewTextbox({
+    Title = "Config Name",
+    Default = "",
+    FileType = "",
+    Callback = function(name)
+        print("Entered name: " .. name)
+    end,
+})
+ConfigSection:NewButton({
+    Title = "Create Config",
+    Callback = function()
+        local newName = configNameTextbox.Get()
+        if newName and newName ~= "" then
+            Windows.SaveConfig(newName)
+            configNames = Windows.ListConfigs()
+            configDropdown.Refresh(configNames)
+            print("Created config: " .. newName)
+        end
+    end,
+})
+ConfigSection:NewButton({
+    Title = "Load Config",
+    Callback = function()
+        local selected = configDropdown.Get()
+        if selected then
+            Windows.LoadConfig(selected)
+            print("Loaded config: " .. selected)
+        end
+    end,
+})
+ConfigSection:NewButton({
+    Title = "Delete Config",
+    Callback = function()
+        local selected = configDropdown.Get()
+        if selected then
+            delfile(Windows.ConfigFolder .. "/" .. selected .. ".json")
+            configNames = Windows.ListConfigs()
+            configDropdown.Refresh(configNames)
+            print("Deleted config: " .. selected)
+        end
+    end,
+})
+ConfigSection:NewButton({
+    Title = "Refresh Configs",
+    Callback = function()
+        configNames = Windows.ListConfigs()
+        configDropdown.Refresh(configNames)
+        print("Configs refreshed")
+    end,
+})
+ConfigSection:NewDropdown({
+    Title = "Theme",
+    Name = "Theme",
+    Data = Windows.GetThemes(),
+    Default = Windows.GetTheme(),
+    Callback = function(theme)
+        Windows.SetTheme(theme)
+    end,
+})
+-- custom theme: WaterLibrary.Themes.Pink = Color3.fromRGB(255, 90, 170)
+-- or directly: Windows.SetTheme(Color3.fromRGB(255, 90, 170))
+ConfigSection:NewKeybind({
+    Title = "UI Toggle Key",
+    Name = "UIToggleKey",
+    Default = Enum.KeyCode.RightControl,
+    Callback = function(key)
+        Windows.SetKeybind(key)
+        print("UI toggle key set to: " .. key.Name)
+    end,
+})
+Section:NewDropdown({
+    Title = "Method",
+    Name = "Method",
+    Data = { "Teleport", "Locker", "Auto" },
+    Default = "Auto",
+    Callback = function(a)
+        print(a)
+    end,
+})
+InfoSection:NewTitle("UI by Yomka")
+InfoSection:NewTitle("modified by Internal_media")
+CollapsibleSection:NewToggle({
+    Title = "Toggle in Collapsible",
+    Name = "ToggleCollapsible",
+    Default = true,
+    Callback = function(tr)
+        print(tr)
+    end,
+})
+CollapsibleSection:NewButton({
+    Title = "Button in Collapsible",
+    Callback = function()
+        print("clicked in collapsible")
+    end,
+})
